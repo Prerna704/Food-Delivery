@@ -4,18 +4,24 @@
     width: 100%;
     height: 100%;
     background-color: #00000090;
-    display: grid; 
+    inset: 0;
+    position: fixed;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    overflow-y: auto;
 }
 .login-popup-container{
     place-self: center;
-    width:max(23vw,330px);
-    color: #808080;
+    width: min(100%, 440px);
+    color: #626262;
     background-color: white;
     display: flex;
     flex-direction: column;
-    gap: 25px;
-    padding: 25px 30px;
-    border-radius: 8px;
+    gap: 22px;
+    padding: 32px 36px;
+    border-radius: 12px;
+    box-shadow: 0 18px 60px #00000035;
     font-size: 14px;
     animation: fadeIn 0.5s;
 
@@ -27,7 +33,7 @@
     color: black;
 }
 .login-popup-title img{
-    width: 16px;
+    width: 20px;
     cursor: pointer;
 }
 .login-popup-inputs{
@@ -38,16 +44,28 @@
 .login-popup-inputs input{
     outline: none;
     border: 1px solid #c9c9c9;
-    padding: 10px;
-    border-radius: 4px;
+    padding: 14px;
+    border-radius: 5px;
+    color: #222;
+    background: #fff;
+    font-size: 15px;
+}
+.login-popup-inputs input:focus{
+    border-color: tomato;
+    box-shadow: 0 0 0 3px #ff63431c;
+}
+.login-popup-inputs input:-webkit-autofill{
+    -webkit-text-fill-color: #222;
+    -webkit-box-shadow: 0 0 0 1000px #fff inset;
 }
 .login-popup-container button{
     border: none;
-    padding: 10px;
+    padding: 13px;
     border-radius: 4px;
     color: white;
     background-color: tomato;
-    font-size: 15px;
+    font-size: 16px;
+    font-weight: 600;
     cursor: pointer;
 }
 .login-popup-condition{
@@ -63,4 +81,8 @@
     color: tomato;
     font-weight: 500;
     cursor: pointer;
+}
+@media (max-width: 520px){
+    .login-popup{ padding: 12px; }
+    .login-popup-container{ padding: 26px 22px; }
 }

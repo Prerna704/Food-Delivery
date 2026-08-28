@@ -27,6 +27,16 @@ const orderSchema = new mongoose.Schema(
       phone: { type: String, required: true },
     },
     status: { type: String, default: "Food Processing" },
+    courier: {
+      name: { type: String, default: "Rahul Kumar" },
+      phone: { type: String, default: "9876543210" },
+      vehicle: { type: String, default: "DL 01 AB 1234" },
+    },
+    tracking: {
+      etaMinutes: { type: Number, default: 35 },
+      restaurant: { type: String, default: "LAZEEZ Kitchen" },
+      destination: { type: String, default: "Your delivery address" },
+    },
     payment: { type: Boolean, default: false },
     paymentInfo: {
       razorpayOrderId: { type: String, default: "" },

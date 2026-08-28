@@ -114,7 +114,16 @@ export const menu_list = [
     {
         menu_name: "Noodles",
         menu_image: menu_8
-    }]
+    },
+    { menu_name: "Pizza", menu_image: food_25 },
+    { menu_name: "Biryani", menu_image: food_23 },
+    { menu_name: "Burger", menu_image: food_13 },
+    { menu_name: "Momos", menu_image: food_6 },
+    { menu_name: "Beverages", menu_image: food_12 },
+    { menu_name: "North Indian", menu_image: food_22 },
+    { menu_name: "Chinese", menu_image: food_30 },
+    { menu_name: "Breakfast", menu_image: food_2 }
+]
 
 export const food_list = [
     {

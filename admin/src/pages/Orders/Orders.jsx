@@ -19,7 +19,8 @@ const Orders = ({ url }) => {
       headers: { token },
     });
     if (response.data.success) {
-      setOrders(response.data.data);
+      const newestFirst = [...(response.data.data || [])].sort((first, second) => Number(second.date || 0) - Number(first.date || 0));
+      setOrders(newestFirst);
     }
   };
 
@@ -39,6 +40,17 @@ const Orders = ({ url }) => {
       toast.error(response.data.message);
     }
   };
+  const cancelOrder = async (orderId) => {
+    if (!window.confirm("Cancel this order?")) return;
+    const response = await axios.post(url + "/api/order/cancel", { orderId }, { headers: { token } });
+    if (response.data.success) {
+      toast.success(response.data.message);
+      await fetchAllOrder();
+    } else {
+      toast.error(response.data.message || "Could not cancel order");
+    }
+  };
+  const statusTotal = (status) => orders.filter((order) => order.status === status).length;
   useEffect(() => {
     if (!admin && !token) {
       toast.error("Please Login First");
@@ -49,12 +61,26 @@ const Orders = ({ url }) => {
 
   return (
     <div className="order add">
-      <h3>Order Page</h3>
+      <div className="orders-header">
+        <div>
+          <p className="orders-eyebrow">LAZEEZ OPERATIONS</p>
+          <h1>Orders</h1>
+          <p className="orders-subtitle">Manage incoming orders and keep deliveries moving.</p>
+        </div>
+        <button className="orders-refresh" onClick={fetchAllOrder}>Refresh orders</button>
+      </div>
+      <div className="orders-summary">
+        <div><span>Total orders</span><strong>{orders.length}</strong></div>
+        <div><span>Preparing</span><strong>{statusTotal("Food Processing")}</strong></div>
+        <div><span>On the way</span><strong>{statusTotal("Out for delivery")}</strong></div>
+        <div><span>Delivered</span><strong>{statusTotal("Delivered")}</strong></div>
+      </div>
       <div className="order-list">
         {orders.map((order, index) => (
           <div key={index} className="order-item">
-            <img src={assets.parcel_icon} alt="" />
-            <div>
+            <div className="order-item-icon"><img src={assets.parcel_icon} alt="Order package" /></div>
+            <div className="order-main-info">
+              <div className="order-topline"><span className="order-id">Order #{String(order._id).slice(-6).toUpperCase()}</span><span className={`status-chip status-chip-${order.status === "Delivered" ? "delivered" : order.status === "Out for delivery" ? "delivery" : "processing"}`}>{order.status}</span></div>
               <p className="order-item-food">
                 {order.items.map((item, index) => {
                   if (index === order.items.length - 1) {
@@ -81,16 +107,8 @@ const Orders = ({ url }) => {
               </div>
               <p className="order-item-phone">{order.address.phone}</p>
             </div>
-            <p>Items: {order.items.length}</p>
-            <p>₹{order.amount}</p>
-            <select
-              onChange={(event) => statusHandler(event, order._id)}
-              value={order.status}
-            >
-              <option value="Food Processing">Food Processing</option>
-              <option value="Out for delivery">Out for delivery</option>
-              <option value="Delivered">Delivered</option>
-            </select>
+            <div className="order-meta"><span>ITEMS</span><strong>{order.items.length}</strong><span>AMOUNT</span><strong>&#8377;{order.amount}</strong></div>
+            <div className="order-action"><label htmlFor={`status-${order._id}`}>Update status</label><select id={`status-${order._id}`} onChange={(event) => statusHandler(event, order._id)} value={order.status}><option value="Food Processing">Food Processing</option><option value="Out for delivery">Out for delivery</option><option value="Delivered">Delivered</option><option value="Cancelled">Cancelled</option></select>{order.status !== "Delivered" && order.status !== "Cancelled" && <button className="admin-cancel-button" onClick={() => cancelOrder(order._id)}>Cancel order</button>}</div>
           </div>
         ))}
       </div>

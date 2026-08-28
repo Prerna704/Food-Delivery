@@ -1,44 +1,70 @@
 .navbar{
-    padding: 20px 0px;
+    padding: 18px 0px;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 24px;
 }
 .navbar .logo{
-    width: 150px;
+    width: 136px;
 }
 
 .navbar-menu{
     display: flex;
+    align-items: center;
     list-style: none;
-    gap: 20px;
+    gap: 30px;
     color: #49557e;
-    font-size: 18px;
+    font-size: 16px;
+    font-weight: 500;
+}
+.navbar-menu a{
+    position: relative;
+    padding: 10px 0;
+    transition: color 0.2s ease;
+}
+.navbar-menu a:hover{ color: tomato; }
+.navbar-menu a.active{ color: tomato; }
+.navbar-menu a.active::after{
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 2px;
+    height: 2px;
+    border-radius: 2px;
+    background: tomato;
 }
 .navbar-right{
     display: flex;
     align-items: center;
-    gap: 40px;
+    gap: 22px;
 }
+.navbar-right > img,
+.navbar-search-icon > a > img,
+.navbar-profile > img{
+    width: 26px;
+    height: 26px;
+    object-fit: contain;
+    cursor: pointer;
+}
+.navbar-right > img:hover,
+.navbar-search-icon > a > img:hover,
+.navbar-profile > img:hover{ transform: scale(1.06); }
 
 .navbar button{
-    background: transparent;
-    font-size: 16px;
-    color: #49557e;
+    background: tomato;
+    font-size: 15px;
+    color: white;
     border: 1px solid tomato;
-    padding: 10px 30px;
+    padding: 10px 22px;
     border-radius: 50px;
     cursor: pointer;
     transition: 0.3s;
 }
 
 .navbar button:hover{
-    background-color: #fff4f2;
-}
-
-.navbar .active{
-    padding-bottom: 2px;
-    border-bottom: 2px solid #49557e;
+    background-color: #e95136;
 }
 
 .navbar li{
@@ -54,8 +80,8 @@
     min-height: 10px;
     background-color: tomato;
     border-radius: 5px;
-    top: -8px;
-    right: -8px;
+    top: -5px;
+    right: -5px;
 }
 .navbar-profile{
     position: relative;
@@ -91,20 +117,20 @@
 }
 @media (max-width:1050px) {
     .navbar .logo{
-        width: 140px;
+        width: 128px;
     } 
     .navbar-menu{
         gap: 20px;
-        font-size: 17px;
+        font-size: 15px;
     }
     .navbar-right{
-        gap: 30px;
+        gap: 18px;
     }
     .navbar-right img{
         width: 22px;
     }
     .navbar-right button{
-        padding: 8px 25px;
+        padding: 8px 18px;
     }
 }
 @media (max-width:900px) {

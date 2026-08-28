@@ -17,7 +17,7 @@ const App = () => {
     <>
       {showLogin ? <LoginPopup setShowLogin={setShowLogin} /> : <></>}
       <div className="app">
-        <ToastContainer />
+        <ToastContainer position="bottom-right" autoClose={2500} newestOnTop closeOnClick pauseOnHover />
         <Navbar setShowLogin={setShowLogin} />
         <Routes>
           <Route path="/" element={<Home />} />

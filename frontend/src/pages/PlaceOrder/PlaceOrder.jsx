@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import "./PlaceOrder.css";
 import { StoreContext } from "../../context/StoreContext";
 import axios from "axios";
@@ -7,7 +7,7 @@ import { useNavigate } from "react-router-dom";
 
 const PlaceOrder = () => {
   const navigate = useNavigate();
-  const { getTotalCartAmount, token, food_list, cartItems, url, clearCart } = useContext(StoreContext);
+  const { getTotalCartAmount, token, food_list, cartItems, url, clearCart, appliedCoupon, getCouponDiscount } = useContext(StoreContext);
 
   const [data, setData] = useState({
     firstName: "",
@@ -28,6 +28,7 @@ const PlaceOrder = () => {
   );
   const [successDetails, setSuccessDetails] = useState(null);
   const [redirectSeconds, setRedirectSeconds] = useState(1);
+  const [isLocating, setIsLocating] = useState(false);
 
   const onOrderSuccess = (message, details) => {
     toast.success(message);
@@ -49,6 +50,48 @@ const PlaceOrder = () => {
     const name = event.target.name;
     const value = event.target.value;
     setData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const useCurrentLocation = () => {
+    if (!navigator.geolocation) {
+      toast.error("Location is not supported by this browser");
+      return;
+    }
+
+    setIsLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      async ({ coords }) => {
+        try {
+          const response = await axios.get("https://nominatim.openstreetmap.org/reverse", {
+            params: { lat: coords.latitude, lon: coords.longitude, format: "json" },
+            headers: { Accept: "application/json" },
+          });
+          const address = response.data?.address || {};
+          setData((previous) => ({
+            ...previous,
+            street: response.data?.display_name || `${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)}`,
+            city: address.city || address.town || address.village || previous.city,
+            state: address.state || previous.state,
+            zipcode: address.postcode || previous.zipcode,
+            country: address.country || previous.country,
+          }));
+          toast.success("Current location added");
+        } catch (error) {
+          setData((previous) => ({
+            ...previous,
+            street: `${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)}`,
+          }));
+          toast.error("Address lookup failed. Please complete the remaining fields manually");
+        } finally {
+          setIsLocating(false);
+        }
+      },
+      () => {
+        setIsLocating(false);
+        toast.error("Location permission denied. You can enter the address manually");
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 }
+    );
   };
 
   const validateForm = () => {
@@ -107,7 +150,9 @@ const PlaceOrder = () => {
       const orderItems = buildOrderItems();
       const subtotal = getTotalCartAmount();
       const deliveryFee = subtotal === 0 ? 0 : 2;
-      const totalAmount = (subtotal + deliveryFee) * 100;
+      const couponDiscount = getCouponDiscount();
+      const payableAmount = subtotal - couponDiscount + deliveryFee;
+      const totalAmount = payableAmount * 100;
 
       const orderResponse = await axios.post(
         `${url}/api/order/create-order`,
@@ -171,7 +216,9 @@ const PlaceOrder = () => {
                 orderData: {
                   address: data,
                   items: orderItems,
-                  amount: subtotal + deliveryFee,
+                  amount: payableAmount,
+                  coupon: appliedCoupon?.code || "",
+                  discount: couponDiscount,
                 },
               },
               { headers: { token } }
@@ -180,7 +227,7 @@ const PlaceOrder = () => {
             if (verifyResponse.data.success) {
               await clearCart();
               onOrderSuccess("Payment successful! Order placed.", {
-                amount: subtotal + deliveryFee,
+                amount: payableAmount,
                 date: new Date().toLocaleDateString(),
                 transactionId: response.razorpay_payment_id,
                 method: "online",
@@ -229,13 +276,17 @@ const PlaceOrder = () => {
       const orderItems = buildOrderItems();
       const subtotal = getTotalCartAmount();
       const deliveryFee = subtotal === 0 ? 0 : 2;
+      const couponDiscount = getCouponDiscount();
+      const payableAmount = subtotal - couponDiscount + deliveryFee;
 
       const response = await axios.post(
         `${url}/api/order/place`,
         {
           address: data,
           items: orderItems,
-          amount: subtotal + deliveryFee,
+          amount: payableAmount,
+          coupon: appliedCoupon?.code || "",
+          discount: couponDiscount,
         },
         { headers: { token } }
       );
@@ -243,7 +294,7 @@ const PlaceOrder = () => {
       if (response.data.success) {
         await clearCart();
         onOrderSuccess("Order placed successfully!", {
-          amount: subtotal + deliveryFee,
+          amount: payableAmount,
           date: new Date().toLocaleDateString(),
           transactionId: response.data.orderId || "COD",
           method: "cod",
@@ -300,7 +351,7 @@ const PlaceOrder = () => {
           <div className="payment-success-inline-icon">&#10003;</div>
           <h2>Payment confirmed</h2>
           <div className="payment-success-meta">
-            <p><span>Amount:</span> ?{successDetails.amount}</p>
+            <p><span>Amount:</span> &#8377;{successDetails.amount}</p>
             <p><span>Date:</span> {successDetails.date}</p>
             <p><span>Transaction ID:</span> {successDetails.transactionId}</p>
           </div>
@@ -315,6 +366,13 @@ const PlaceOrder = () => {
       )}
 
       {!successDetails && (
+        <>
+        <div className="checkout-intro">
+          <p className="checkout-kicker">LAZEEZ CHECKOUT</p>
+          <h1>Complete your order</h1>
+          <p>Fresh food is just a few details away.</p>
+          <div className="checkout-steps"><span className="current"><b>1</b> Delivery details</span><i /> <span><b>2</b> Payment</span><i /> <span><b>3</b> Confirmation</span></div>
+        </div>
         <form className="place-order" onSubmit={(e) => { e.preventDefault(); paymentMethod === "cod" ? placeCodOrder() : initiatePayment(); }}>
           <div className="place-order-left">
             {isTestMode && (
@@ -328,6 +386,12 @@ const PlaceOrder = () => {
               </p>
             )}
             <p className="title">Delivery Information</p>
+            <div className="location-options">
+              <button type="button" className="location-btn" onClick={useCurrentLocation} disabled={isLocating}>
+                <span aria-hidden="true">⌖</span> {isLocating ? "Detecting location..." : "Use current location"}
+              </button>
+              <span>or enter your address manually</span>
+            </div>
             <div className="multi-fields">
               <input required name="firstName" value={data.firstName} onChange={onChangeHandler} type="text" placeholder="First name" />
               <input required name="lastName" value={data.lastName} onChange={onChangeHandler} type="text" placeholder="Last name" />
@@ -371,17 +435,18 @@ const PlaceOrder = () => {
               <div>
                 <div className="cart-total-details">
                   <p>Subtotal</p>
-                  <p>?{getTotalCartAmount()}</p>
+                  <p>&#8377;{getTotalCartAmount()}</p>
                 </div>
                 <hr />
+                  {appliedCoupon && <><div className="cart-total-details coupon-discount"><p>{appliedCoupon.label}</p><p>-&#8377;{getCouponDiscount()}</p></div><hr /></>}
                 <div className="cart-total-details">
                   <p>Delivery Fee</p>
-                  <p>?{getTotalCartAmount() === 0 ? 0 : 2}</p>
+                  <p>&#8377;{getTotalCartAmount() === 0 ? 0 : 2}</p>
                 </div>
                 <hr />
                 <div className="cart-total-details">
                   <b>Total</b>
-                  <b>?{getTotalCartAmount() === 0 ? 0 : getTotalCartAmount() + 2}</b>
+                  <b>&#8377;{getTotalCartAmount() === 0 ? 0 : getTotalCartAmount() - getCouponDiscount() + 2}</b>
                 </div>
               </div>
               <button type="submit" disabled={isProcessing} className="payment-submit-btn">
@@ -399,6 +464,7 @@ const PlaceOrder = () => {
             </div>
           </div>
         </form>
+        </>
       )}
     </>
   );

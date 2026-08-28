@@ -1,6 +1,7 @@
 import Razorpay from 'razorpay';
 import crypto from 'crypto';
 import orderModel from '../models/orderModel.js';
+import userModel from '../models/userModel.js';
 // import cartModel from '../models/cartModel.js'; // If you have cart model
 
 // Create Razorpay Order
@@ -139,6 +140,16 @@ export const verifyPaymentAndPlaceOrder = async (req, res) => {
         status: "Completed"
       },
       status: "Food Processing",
+      courier: {
+        name: "Rahul Kumar",
+        phone: "9876543210",
+        vehicle: "DL 01 AB 1234"
+      },
+      tracking: {
+        etaMinutes: 35,
+        restaurant: "LAZEEZ Kitchen",
+        destination: `${address.street}, ${address.city}`
+      },
       date: Date.now(),
       payment: true
     });
@@ -179,6 +190,16 @@ export const placeOrder = async (req, res) => {
       amount,
       address,
       status: "Food Processing",
+      courier: {
+        name: "Rahul Kumar",
+        phone: "9876543210",
+        vehicle: "DL 01 AB 1234"
+      },
+      tracking: {
+        etaMinutes: 35,
+        restaurant: "LAZEEZ Kitchen",
+        destination: `${address.street}, ${address.city}`
+      },
       date: Date.now(),
       payment: false
     });
@@ -249,6 +270,29 @@ export const updateStatus = async (req, res) => {
       success: false,
       message: "Failed to update status"
     });
+  }
+};
+
+export const cancelOrder = async (req, res) => {
+  try {
+    const { orderId } = req.body;
+    const requester = req.user.id === "admin-env"
+      ? { role: "admin" }
+      : await userModel.findById(req.user.id).select("role");
+    const isAdmin = requester?.role === "admin";
+    const filter = isAdmin ? { _id: orderId } : { _id: orderId, userId: req.user.id };
+    const order = await orderModel.findOne(filter);
+
+    if (!order) return res.status(404).json({ success: false, message: "Order not found" });
+    if (order.status === "Delivered") return res.status(400).json({ success: false, message: "Delivered orders cannot be cancelled" });
+    if (order.status === "Cancelled") return res.status(400).json({ success: false, message: "Order is already cancelled" });
+
+    order.status = "Cancelled";
+    await order.save();
+    return res.status(200).json({ success: true, message: "Order cancelled successfully" });
+  } catch (error) {
+    console.error("Cancel order error:", error);
+    return res.status(500).json({ success: false, message: "Failed to cancel order" });
   }
 };
 

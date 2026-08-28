@@ -5,9 +5,26 @@
     box-shadow: 0px 0px 10px #00000015;
     transition: 0.3s;
     animation: fadeIn 1s;
+    cursor: pointer;
 }
+.food-item:hover{
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px #0000001c;
+}
+.food-item.selected{
+    transform:translateY(-6px) scale(1.02);
+    outline:2px solid #ef7657;
+    box-shadow:0 16px 30px #ef765733;
+}
+.inline-food-details{ margin-top:14px; padding-top:12px; border-top:1px solid #f0d5ce; color:#686868; font-size:12px; line-height:1.5; animation:fadeIn .2s ease; }
+.inline-food-details-row{ display:flex; align-items:center; justify-content:space-between; gap:8px; color:#292929; font-size:13px; }
+.inline-food-details-row span{ padding:3px 6px; border-radius:4px; background:#e3f5e9; color:#258653; font-size:11px; font-weight:600; }
+.inline-food-details p{ margin:5px 0 3px; color:#e36448; font-weight:600; }
+.inline-food-details small{ color:#777; font-size:11px; }
 .food-item-image{
     width: 100%;
+    height: 220px;
+    object-fit: cover;
     border-radius: 15px 15px 0px 0px;
 }
 .food-item-info{

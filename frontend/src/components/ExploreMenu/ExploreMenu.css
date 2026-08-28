@@ -1,39 +1,43 @@
 .explore-menu{
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 12px;
+    padding: 28px 0 8px;
 }
 .explore-menu h1{
     color: #262626;
-    font-weight: 500;
+    font-size: 28px;
+    font-weight: 650;
 }
 .explore-menu-text{
     max-width: 60%;
-    columns: #808080;
+    color: #808080;
 }
 .explore-menu-list{
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: 30px;
+    gap: 18px;
     text-align: center;
-    margin: 20px 0px;
+    margin: 18px 0px 10px;
+    padding: 4px 2px 12px;
     overflow-x: scroll;
 }
 .explore-menu-list::-webkit-scrollbar{
     display: none;
 }
 .explore-menu-list-item img{
-    width: 7.5vw;
-    min-width: 80px;
+    width: 92px;
+    height: 92px;
     cursor: pointer;
     border-radius: 50%;
     transition: 0.2s;
+    object-fit: cover;
 }
 .explore-menu-list-item p{
     margin-top: 10px;
-    color:#747474;
-    font-size: max(1.4vw,16px);
+    color:#333;
+    font-size: 14px;
+    font-weight: 550;
     cursor: pointer;
 }
 .explore-menu hr{
@@ -42,9 +46,37 @@
     background-color: #e2e2e2;
     border: none;
 }
+.menu-filters{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 4px 0 8px;
+}
+.filter-btn,.cuisine-filter{
+    min-height: 36px;
+    border: 1px solid #dedede;
+    border-radius: 8px;
+    background: #fff;
+    color: #555;
+    padding: 0 14px;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+.filter-btn:hover,.filter-btn.selected{ border-color: tomato; color: tomato; background: #fff7f4; }
+.filter-btn.veg.selected{ border-color: #20934d; color: #20934d; background: #f1fff5; }
+.filter-btn.non-veg.selected{ border-color: #d94b3b; color: #d94b3b; background: #fff5f3; }
+.diet-dot{ display:inline-block; width:10px; height:10px; margin-right:7px; border:2px solid #20934d; position:relative; vertical-align:-1px; }
+.diet-dot::after{ content:""; position:absolute; inset:2px; border-radius:50%; background:#20934d; }
+.non-veg .diet-dot{ border-color:#d94b3b; }
+.non-veg .diet-dot::after{ background:#d94b3b; }
+.cuisine-filter{ display:flex; align-items:center; gap:8px; }
+.cuisine-filter select{ border:0; outline:0; color:#555; background:#fff; font:inherit; cursor:pointer; }
 .explore-menu-list-item .active{
-    border: 4px solid tomato;
-    padding: 2px;
+    border: 3px solid tomato;
+    padding: 3px;
+    box-shadow: 0 3px 10px #ff634733;
 }
 @media (max-width:1050px) {
     .explore-menu-text{

@@ -3,6 +3,7 @@ import "./Cart.css";
 import { StoreContext } from "../../context/StoreContext";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import { food_list as localFoodList } from "../../assets/frontend_assets/assets";
 
 const Cart = () => {
   const {
@@ -13,7 +14,11 @@ const Cart = () => {
     removeFromCart,
     getTotalCartAmount,
     url,
-    token
+    token,
+    appliedCoupon,
+    getAvailableCoupons,
+    applyCoupon,
+    getCouponDiscount
   } = useContext(StoreContext);
 
   const navigate=useNavigate();
@@ -43,9 +48,19 @@ const Cart = () => {
         {food_list.map((item, index) => {
           if (cartItems[item._id] > 0) {
             return (
-              <div>
+              <div key={item._id}>
                 <div className="cart-items-title cart-items-item">
-                  <img src={url+"/images/"+item.image} alt="" />
+                  <img
+                    src={localFoodList.find((food) => food.name.trim().toLowerCase() === item.name.trim().toLowerCase())?.image || (typeof item.image === "string" && item.image.startsWith("/") ? item.image : typeof item.image === "string" ? `${url}/images/${item.image}` : item.image)}
+                    alt={item.name}
+                    loading="lazy"
+                    decoding="async"
+                    onError={(event) => {
+                      const fallbackImage = localFoodList.find((food) => food.name.trim().toLowerCase() === item.name.trim().toLowerCase())?.image;
+                      const safeImage = fallbackImage || localFoodList[0].image;
+                      if (event.currentTarget.src !== safeImage) event.currentTarget.src = safeImage;
+                    }}
+                  />
                   <p>{item.name}</p>
                   <p>₹{item.price}</p>
                   <p>{cartItems[item._id]}</p>
@@ -74,20 +89,24 @@ const Cart = () => {
               <p>₹{getTotalCartAmount()===0?0:2}</p>
             </div>
             <hr />
+            {appliedCoupon && <div className="cart-total-details coupon-discount"><p>{appliedCoupon.label}</p><p>-₹{getCouponDiscount()}</p></div>}
+            {appliedCoupon && <hr />}
             <div className="cart-total-details">
               <b>Total</b>
-              <b>₹{getTotalCartAmount()===0?0:getTotalCartAmount()+2}</b>
+              <b>₹{getTotalCartAmount()===0?0:getTotalCartAmount()-getCouponDiscount()+2}</b>
             </div>
           </div>
           <button onClick={proceedToCheckout}>PROCEED TO CHECKOUT</button>
         </div>
         <div className="cart-promocode">
-          <div>
-            <p>If you have a promocode, Enter it here</p>
-            <div className="cart-promocode-input">
-              <input type="text" placeholder="promo code" />
-              <button>Submit</button>
-            </div>
+          <p className="coupon-heading">Offers for you</p>
+          <p className="coupon-subheading">Choose one coupon and save on this order.</p>
+          <div className="coupon-list">
+            {getAvailableCoupons().length ? getAvailableCoupons().map((coupon) => (
+              <button key={coupon.code} className={appliedCoupon?.code === coupon.code ? "coupon-card applied" : "coupon-card"} onClick={() => applyCoupon(coupon)}>
+                <span className="coupon-mark">%</span><span><strong>{coupon.label}</strong><small>On orders above ₹{coupon.minimum}</small><em>{coupon.code}</em></span><b>{appliedCoupon?.code === coupon.code ? "Applied" : "Apply"}</b>
+              </button>
+            )) : <div className="coupon-locked">Add items worth ₹250 to unlock coupons</div>}
           </div>
         </div>
       </div>

@@ -8,6 +8,7 @@ import Orders from "./pages/Orders/Orders";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import Login from "./components/Login/Login";
+import Dashboard from "./pages/Dashboard/Dashboard";
 
 const App = () => {
   const url = import.meta.env.VITE_API_URL || "http://localhost:4000";
@@ -20,6 +21,7 @@ const App = () => {
         <Sidebar />
         <Routes>
           <Route path="/" element={<Login url={url}/>} />
+          <Route path="/dashboard" element={<Dashboard url={url}/>} />
           <Route path="/add" element={<Add url={url}/>} />
           <Route path="/list" element={<List url={url}/>} />
           <Route path="/orders" element={<Orders url={url}/>} />

@@ -80,6 +80,7 @@
     color: white;
     border-radius: 4px;
 }
+.coupon-heading{ margin-bottom:4px; font-size:19px; font-weight:600; color:#242424 !important; }.coupon-subheading{ font-size:13px; color:#777 !important; }.coupon-list{ display:flex; flex-direction:column; gap:10px; margin-top:14px; }.coupon-card{ display:flex; align-items:center; gap:10px; width:100%; padding:12px; border:1px dashed #e4b8ae; border-radius:8px; background:#fffaf8; text-align:left; cursor:pointer; }.coupon-card:hover,.coupon-card.applied{ border-color:tomato; background:#fff1ed; }.coupon-mark{ display:grid; place-items:center; width:34px; height:34px; border-radius:50%; background:#ef7657; color:#fff; font-weight:700; }.coupon-card span:nth-child(2){ display:flex; flex:1; flex-direction:column; gap:2px; }.coupon-card strong{ color:#282828; font-size:14px; }.coupon-card small,.coupon-card em{ color:#777; font-size:10px; font-style:normal; }.coupon-card b{ color:#e45e42; font-size:12px; }.coupon-locked{ padding:15px; border-radius:8px; background:#f7f7f7; color:#888; font-size:13px; }.coupon-discount p{ color:#16824b; }
 @media (max-width:750px) {
     .cart-bottom{
         flex-direction: column-reverse;

@@ -7,11 +7,13 @@ import AppDownload from '../../components/AppDownload/AppDownload'
 
 const Home = () => {
   const [category,setCategory]=useState("All");
+  const [diet, setDiet] = useState("All");
+  const [selectedFood, setSelectedFood] = useState(null);
   return (
     <div>
       <Header/>
-      <ExploreMenu category={category} setCategory={setCategory} />
-      <FoodDisplay category={category}/>
+      <ExploreMenu category={category} setCategory={setCategory} diet={diet} setDiet={setDiet} />
+      <FoodDisplay category={category} diet={diet} selectedFood={selectedFood} setSelectedFood={setSelectedFood}/>
       <AppDownload/>
     </div>
   )

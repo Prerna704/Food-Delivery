@@ -11,6 +11,7 @@ const MyOrders = () => {
   const [data, setData] = useState([]);
   const [searchParams] = useSearchParams();
   const [tab, setTab] = useState(searchParams.get("tab") === "history" ? "history" : "active");
+  const [trackingOrderId, setTrackingOrderId] = useState(null);
   const navigate = useNavigate();
 
   const fetchOrders = async () => {
@@ -24,9 +25,26 @@ const MyOrders = () => {
     }
   };
 
+  const cancelOrder = async (orderId) => {
+    if (!window.confirm("Are you sure you want to cancel this order?")) return;
+    try {
+      const response = await axios.post(url + "/api/order/cancel", { orderId }, { headers: { token } });
+      if (response.data.success) {
+        toast.success(response.data.message);
+        await fetchOrders();
+      } else {
+        toast.error(response.data.message || "Could not cancel order");
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Could not cancel order");
+    }
+  };
+
   useEffect(() => {
     if (token) {
       fetchOrders();
+      const refreshTimer = setInterval(fetchOrders, 20000);
+      return () => clearInterval(refreshTimer);
     } else {
       setData([]);
       toast.error("Please login first");
@@ -34,13 +52,30 @@ const MyOrders = () => {
     }
   }, [token, navigate]);
 
-  const activeOrders = data.filter((order) => order.status !== "Delivered");
-  const historyOrders = data.filter((order) => order.status === "Delivered");
+  const activeOrders = data.filter((order) => !["Delivered", "Cancelled"].includes(order.status));
+  const historyOrders = data.filter((order) => ["Delivered", "Cancelled"].includes(order.status));
   const ordersToShow = tab === "active" ? activeOrders : historyOrders;
+
+  const getTrackingSteps = (status) => {
+    const steps = ["Food Processing", "Out for delivery", "Delivered"];
+    const currentStep = steps.indexOf(status);
+    return steps.map((label, index) => ({
+      label,
+      complete: currentStep >= index,
+      current: currentStep === index,
+    }));
+  };
 
   return (
     <div className="my-orders">
-      <h2>Orders</h2>
+      <div className="orders-heading">
+        <div>
+          <p className="orders-kicker">YOUR LAZEEZ ACCOUNT</p>
+          <h2>Orders</h2>
+          <p className="orders-subtitle">Track your meals and view past orders in one place.</p>
+        </div>
+        <div className="orders-count"><strong>{ordersToShow.length}</strong><span>{tab === "active" ? "active orders" : "past orders"}</span></div>
+      </div>
       <div className="orders-tabs">
         <button
           className={tab === "active" ? "tab-btn active" : "tab-btn"}
@@ -56,11 +91,21 @@ const MyOrders = () => {
         </button>
       </div>
       <div className="container">
+        {!ordersToShow.length && (
+          <div className="orders-empty-state">
+            <div className="orders-empty-icon">&#128230;</div>
+            <h3>{tab === "active" ? "No active orders" : "No order history yet"}</h3>
+            <p>{tab === "active" ? "Your delicious order updates will appear here." : "Complete your first order and it will show up here."}</p>
+            {tab === "active" && <button onClick={() => navigate("/#explore-menu")}>Browse menu</button>}
+          </div>
+        )}
         {ordersToShow.map((order, index) => {
           return (
-            <div key={index} className="my-orders-order">
-              <img src={assets.parcel_icon} alt="" />
-              <p>
+            <div key={order._id || index} className="my-orders-order">
+              <div className="order-parcel"><img src={assets.parcel_icon} alt="Order package" /></div>
+              <div className="order-summary">
+                <div className="order-summary-top"><span>ORDER #{String(order._id).slice(-6).toUpperCase()}</span><small>{new Date(order.date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</small></div>
+                <p className="order-items-list">
                 {order.items.map((item, index) => {
                   if (index === order.items.length - 1) {
                     return item.name + " X " + item.quantity;
@@ -68,18 +113,58 @@ const MyOrders = () => {
                     return item.name + " X " + item.quantity + ",";
                   }
                 })}
-              </p>
-              <p>₹{order.amount}.00</p>
-              <p>items: {order.items.length}</p>
-              <p>
-                <span>&#x25cf;</span>
-                <b> {order.status}</b>
-              </p>
-              {/* <button onClick={fetchOrders}>Track Order</button> */}
-              <button onClick={() => alert("Order Status: " + order.status)}>
+                </p>
+              </div>
+              <div className="order-amount"><span>TOTAL</span><strong>&#8377;{order.amount}</strong><small>{order.items.length} items</small></div>
+              <div className="order-status"><span className={order.status === "Delivered" ? "status-dot delivered" : "status-dot"}>&#9679;</span><b>{order.status}</b></div>
+              <button
+                className="track-order-btn"
+                onClick={() => setTrackingOrderId(trackingOrderId === order._id ? null : order._id)}
+              >
                 Track Order
               </button>
-
+              {tab === "active" && <button className="cancel-order-btn" onClick={() => cancelOrder(order._id)}>Cancel order</button>}
+              {trackingOrderId === order._id && (
+                <div className="tracking-panel">
+                  <div className="tracking-map" aria-label="Delivery route map">
+                    <span className="map-road map-road-one" />
+                    <span className="map-road map-road-two" />
+                    <span className="map-road map-road-three" />
+                    <span className="map-pin restaurant-pin">R</span>
+                    <span className="map-pin courier-pin">&#9679;</span>
+                    <span className="map-pin home-pin">H</span>
+                    <span className="moving-bike" aria-label="Delivery bike moving">&#128757;</span>
+                    <span className="map-label map-label-restaurant">Restaurant</span>
+                    <span className="map-label map-label-home">Your location</span>
+                  </div>
+                  <div className="tracking-details">
+                    <div className="tracking-heading">
+                      <div>
+                        <p className="tracking-kicker">LIVE ORDER TRACKING</p>
+                        <h3>{order.status === "Delivered" ? "Order delivered" : "Arriving at your door"}</h3>
+                      </div>
+                      <strong>{order.status === "Delivered" ? "Delivered" : `${order.tracking?.etaMinutes || 35} mins`}</strong>
+                    </div>
+                    <div className="tracking-steps">
+                      {getTrackingSteps(order.status).map((step) => (
+                        <div className={step.complete ? "tracking-step complete" : "tracking-step"} key={step.label}>
+                          <span className="step-dot">{step.complete ? "✓" : ""}</span>
+                          <span>{step.label}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="courier-card">
+                      <div className="courier-avatar">RK</div>
+                      <div>
+                        <p className="courier-label">YOUR DELIVERY PARTNER</p>
+                        <b>{order.courier?.name || "Rahul Kumar"}</b>
+                        <p>{order.courier?.vehicle || "DL 01 AB 1234"}</p>
+                      </div>
+                      <a className="call-courier" href={`tel:${order.courier?.phone || "9876543210"}`} aria-label="Call delivery partner">☎</a>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           );
         })}

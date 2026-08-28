@@ -1,6 +1,57 @@
 import axios from "axios";
 import { createContext, useEffect, useState } from "react";
 import { toast } from "react-toastify";
+import { food_list as localFoodList } from "../assets/frontend_assets/assets";
+
+const localRupeePrices = [149, 179, 159, 249, 229, 199, 269, 189, 129, 159, 149, 139, 199, 179, 189, 159, 99, 129, 249, 179, 169, 189, 219, 199, 229, 199, 249, 279, 149, 159, 179, 189];
+const catalogFoodList = localFoodList.map((item, index) => ({
+  ...item,
+  price: localRupeePrices[index] || item.price,
+}));
+const extraFoodItems = [
+  ["33", "Avocado Garden Salad", "Salad", 219, 1],
+  ["34", "Tandoori Paneer Rolls", "Rolls", 249, 5],
+  ["35", "Mango Cream Dessert", "Deserts", 159, 9],
+  ["36", "Paneer Tikka Sandwich", "Sandwich", 229, 13],
+  ["37", "Red Velvet Slice", "Cake", 189, 17],
+  ["38", "Korean Veg Bowl", "Pure Veg", 279, 21],
+  ["39", "Pesto Penne Pasta", "Pasta", 259, 26],
+  ["40", "Chilli Garlic Noodles", "Noodles", 219, 29],
+  ["41", "Mediterranean Salad Bowl", "Salad", 239, 2],
+  ["42", "Crispy Veg Rolls", "Rolls", 199, 7],
+  ["43", "Chocolate Brownie", "Deserts", 129, 10],
+  ["44", "Cheese Corn Sandwich", "Sandwich", 179, 14],
+  ["45", "Black Forest Cake", "Cake", 229, 19],
+  ["46", "Veg Thai Curry", "Pure Veg", 289, 23],
+  ["47", "Arrabbiata Pasta", "Pasta", 239, 27],
+  ["48", "Schezwan Hakka Noodles", "Noodles", 229, 31],
+  ["49", "Classic Margherita Pizza", "Pizza", 299, 3],
+  ["50", "Royal Veg Biryani", "Biryani", 279, 22],
+  ["51", "Crispy Veg Burger", "Burger", 199, 15],
+  ["52", "Steamed Paneer Momos", "Momos", 189, 6],
+  ["53", "Cold Coffee", "Beverages", 149, 11],
+  ["54", "North Indian Thali", "North Indian", 319, 20],
+  ["55", "Chinese Manchurian Bowl", "Chinese", 249, 28],
+  ["56", "Masala Breakfast Platter", "Breakfast", 229, 0],
+  ["57", "Chicken Dum Biryani", "Biryani", 349, 4],
+  ["58", "Butter Chicken Bowl", "North Indian", 379, 3],
+  ["59", "Chicken Zinger Burger", "Burger", 299, 12],
+  ["60", "Chicken Steam Momos", "Momos", 259, 7],
+  ["61", "Egg Hakka Noodles", "Chinese", 239, 30],
+  ["62", "Mango Thick Shake", "Beverages", 179, 9],
+  ["63", "Strawberry Milkshake", "Beverages", 189, 10],
+  ["64", "Fresh Lime Soda", "Beverages", 99, 11],
+  ["65", "Masala Chai", "Beverages", 79, 17],
+  ["66", "Watermelon Cooler", "Beverages", 129, 8],
+].map(([id, name, category, price, imageIndex]) => ({
+  _id: id,
+  name,
+  category,
+  price,
+  description: "Freshly prepared with delicious flavours and quality ingredients",
+  image: localFoodList[imageIndex].image,
+}));
+const completeCatalog = [...catalogFoodList, ...extraFoodItems];
 
 export const StoreContext = createContext(null);
 
@@ -8,7 +59,8 @@ const StoreContextProvider = (props) => {
   const [cartItems, setCartItems] = useState({});
   const url = import.meta.env.VITE_API_URL || "https://food-delivery-3-xyce.onrender.com";
   const [token, setToken] = useState(localStorage.getItem("token") || "");
-  const [food_list, setFoodList] = useState([]);
+  const [food_list, setFoodList] = useState(completeCatalog);
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
 
   const addToCart = async (itemId) => {
     if (!token) {
@@ -61,12 +113,7 @@ const StoreContextProvider = (props) => {
   };
 
   const fetchFoodList = async () => {
-    const response = await axios.get(url + "/api/food/list");
-    if (response.data.success) {
-      setFoodList(response.data.data);
-    } else {
-      alert("Error! Products are not fetching..");
-    }
+    setFoodList(completeCatalog);
   };
 
   const loadCardData = async (token) => {
@@ -80,15 +127,42 @@ const StoreContextProvider = (props) => {
 
   const clearCart = async () => {
     setCartItems({});
+    setAppliedCoupon(null);
     if (!token) return;
     await axios.post(url + "/api/cart/clear", {}, { headers: { token } });
   };
 
+  const getAvailableCoupons = () => {
+    const subtotal = getTotalCartAmount();
+    if (subtotal < 250) return [];
+    const coupons = [{ code: "WELCOME30", label: "₹30 OFF", discount: 30, minimum: 250 }];
+    if (subtotal >= 500) {
+      coupons.push(
+        { code: "FEAST250", label: "₹250 OFF", discount: 250, minimum: 500 },
+        { code: "MEGA379", label: "₹379 OFF", discount: 379, minimum: 500 }
+      );
+    }
+    return coupons;
+  };
+
+  const applyCoupon = (coupon) => {
+    if (getTotalCartAmount() >= coupon.minimum) {
+      setAppliedCoupon(coupon);
+      toast.success(`${coupon.label} coupon applied`);
+    }
+  };
+
+  const getCouponDiscount = () => {
+    const subtotal = getTotalCartAmount();
+    if (!appliedCoupon || subtotal < appliedCoupon.minimum) return 0;
+    return Math.min(appliedCoupon.discount, subtotal);
+  };
+
   useEffect(() => {
     async function loadData() {
-      await fetchFoodList();
+      fetchFoodList();
       if (token) {
-        await loadCardData(token);
+        loadCardData(token);
       }
     }
     loadData();
@@ -105,6 +179,10 @@ const StoreContextProvider = (props) => {
     token,
     setToken,
     clearCart,
+    appliedCoupon,
+    getAvailableCoupons,
+    applyCoupon,
+    getCouponDiscount,
   };
   return (
     <StoreContext.Provider value={contextValue}>

@@ -1,24 +1,51 @@
+.checkout-intro{ max-width:1120px; margin:55px auto -28px; }
+.checkout-kicker{ margin:0 0 7px; color:tomato; font-size:10px; font-weight:700; letter-spacing:1.5px; }
+.checkout-intro h1{ margin:0; color:#202020; font-size:32px; }.checkout-intro>p:not(.checkout-kicker){ margin-top:7px; color:#858585; font-size:14px; }
+.checkout-steps{ display:flex; align-items:center; gap:10px; margin-top:22px; color:#9a9a9a; font-size:12px; }.checkout-steps span{ display:flex; align-items:center; gap:7px; white-space:nowrap; }.checkout-steps b{ display:grid; place-items:center; width:22px; height:22px; border-radius:50%; background:#ededed; font-size:11px; }.checkout-steps .current{ color:#e66448; font-weight:600; }.checkout-steps .current b{ background:#e66448; color:#fff; }.checkout-steps i{ width:46px; height:1px; background:#e2e2e2; }
 .place-order{
     display: flex;
     align-items: start;
     justify-content: space-between;
     gap: 50px;
-    margin-top: 100px;
+    max-width: 1120px;
+    margin: 64px auto 80px;
 }
+.coupon-discount p { color: #16824b; font-weight: 600; }
 .place-order-left{
     width: 100%;
     max-width: max(30%,500px);
     background: #ffffff;
     border: 1px solid #ececec;
     border-radius: 12px;
-    padding: 20px;
+    padding: 28px;
     box-shadow: 0 8px 24px rgba(18, 28, 45, 0.06);
 }
 .place-order-left .title{
-    font-size: 30px;
+    font-size: 28px;
     font-weight: 600;
-    margin-bottom: 24px;
+    margin-bottom: 20px;
 }
+.location-options{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: -10px 0 18px;
+    color: #858585;
+    font-size: 13px;
+}
+.location-btn{
+    border: 1px solid #ef7657;
+    border-radius: 7px;
+    padding: 9px 12px;
+    background: #fff7f4;
+    color: #e85e43;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+.location-btn:hover{ background: #ffede8; }
+.location-btn:disabled{ cursor: wait; opacity: 0.65; }
+.location-btn span{ font-size: 17px; vertical-align: -1px; }
 .test-mode-note{
     margin: 0 0 16px 0;
     padding: 10px 12px;
@@ -43,6 +70,17 @@
     background: #ffffff;
     color: #202938;
     outline-color: tomato;
+    font-size: 14px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.place-order-left input:focus{
+    border-color: tomato;
+    box-shadow: 0 0 0 3px #ff63431c;
+}
+.place-order-left input::placeholder{ color: #8992a1; }
+.place-order-left input:-webkit-autofill{
+    -webkit-text-fill-color: #202938;
+    -webkit-box-shadow: 0 0 0 1000px #fff inset;
 }
 .place-order-left .multi-fields{
     display: flex;
@@ -56,9 +94,14 @@
     background: #ffffff;
     border: 1px solid #ececec;
     border-radius: 12px;
-    padding: 20px;
+    padding: 28px;
     box-shadow: 0 8px 24px rgba(18, 28, 45, 0.06);
 }
+.place-order-right .cart-total h2{
+    margin-bottom: 22px;
+    font-size: 25px;
+}
+.place-order-right{ position: sticky; top: 24px; }
 .place-order .cart-total .payment-submit-btn{
     margin-top: 30px;
     width: 100%;
@@ -68,7 +111,7 @@
 .payment-method-selector{
     display: flex;
     gap: 10px;
-    margin-bottom: 16px;
+    margin-bottom: 24px;
 }
 .pm-btn{
     flex: 1;
@@ -254,9 +297,10 @@
     font-size: 13px;
 }
 @media (max-width:800px) {
+    .checkout-intro{ margin:35px 0 -18px; }.checkout-intro h1{ font-size:27px; }.checkout-steps{ gap:6px; font-size:10px; }.checkout-steps i{ width:20px; }
     .place-order{
         flex-direction: column;
-        margin-top: 50px;
+        margin: 36px auto 60px;
     }
     .place-order-left .title{
         font-size: 27px;
@@ -264,4 +308,6 @@
     .payment-success-card h2{
         font-size: 30px;
     }
+    .place-order-right{ position: static; }
+    .place-order-left,.place-order-right .cart-total{ padding: 22px; }
 }

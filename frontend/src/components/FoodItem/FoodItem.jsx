@@ -1,27 +1,42 @@
 import React, { useContext, useState } from "react";
 import "./FoodItem.css";
-import { assets } from "../../assets/frontend_assets/assets";
+import { assets, food_list as localFoodList } from "../../assets/frontend_assets/assets";
 import { StoreContext } from "../../context/StoreContext";
 
-const FoodItem = ({ id, name, price, description, image }) => {
+const FoodItem = ({ id, name, price, description, image, onSelect, isSelected, restaurantDetails }) => {
   const {cartItems,addToCart,removeFromCart,url}=useContext(StoreContext); 
+  const fallbackImage = localFoodList.find((item) => item.name.trim().toLowerCase() === name.trim().toLowerCase())?.image;
+  const isLocalImage = typeof image === "string" && image.startsWith("/");
+  const imageUrl = fallbackImage || (isLocalImage ? image : typeof image === "string" ? `${url}/images/${image}` : image);
 
   return (
-    <div className="food-item">
+    <div className={isSelected ? "food-item selected" : "food-item"} onClick={() => onSelect?.({ id, name, price, description, image: imageUrl })} role={onSelect ? "button" : undefined} tabIndex={onSelect ? 0 : undefined} onKeyDown={(event) => event.key === "Enter" && onSelect?.({ id, name, price, description, image: imageUrl })}>
       <div className="food-item-img-container">
-        <img src={url+"/images/"+image} alt="" className="food-item-image" />
+        <img
+          src={imageUrl}
+          alt={name}
+          className="food-item-image"
+          loading="lazy"
+          decoding="async"
+          onError={(event) => {
+            const safeImage = fallbackImage || localFoodList[0].image;
+            if (event.currentTarget.src !== safeImage) {
+              event.currentTarget.src = safeImage;
+            }
+          }}
+        />
         {!cartItems[id] ? (
           <img
             className="add"
-            onClick={() => addToCart(id)}
+            onClick={(event) => { event.stopPropagation(); addToCart(id); }}
             src={assets.add_icon_white}
             alt=""
           />
         ) : (
           <div className="food-item-counter">
-            <img onClick={()=>removeFromCart(id)} src={assets.remove_icon_red} alt="" />
+            <img onClick={(event)=>{ event.stopPropagation(); removeFromCart(id); }} src={assets.remove_icon_red} alt="Remove item" />
             <p>{cartItems[id]}</p>
-            <img onClick={()=>addToCart(id)} src={assets.add_icon_green} alt="" />
+            <img onClick={(event)=>{ event.stopPropagation(); addToCart(id); }} src={assets.add_icon_green} alt="Add item" />
           </div>
         )}
       </div>
@@ -32,6 +47,13 @@ const FoodItem = ({ id, name, price, description, image }) => {
         </div>
         <p className="food-item-desc">{description}</p>
         <p className="food-item-price">₹{price}</p>
+        {isSelected && restaurantDetails && (
+          <div className="inline-food-details">
+            <div className="inline-food-details-row"><strong>{restaurantDetails.restaurant}</strong><span>★ {restaurantDetails.rating}</span></div>
+            <p>{restaurantDetails.distance} away · {restaurantDetails.eta}</p>
+            <small>{description}</small>
+          </div>
+        )}
       </div>
     </div>
   );
