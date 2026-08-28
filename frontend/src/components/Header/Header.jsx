@@ -1,9 +1,10 @@
 import React from "react";
 import "./Header.css";
+import heroFoodImage from "../../assets/frontend_assets/food_25.png";
 
 const Header = () => {
   return (
-    <div className="header">
+    <div className="header" style={{ backgroundImage: `url(${heroFoodImage})` }}>
       <div className="header-contents">
         <p className="header-eyebrow">FRESH FOOD · FAST DELIVERY</p>
         <h2>Order your favourite food here</h2>

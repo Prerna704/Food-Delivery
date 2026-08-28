@@ -2,7 +2,7 @@
     height: 34vw;
     min-height: 360px;
     margin: 30px auto;
-    background: url('/header_img.png') center/cover no-repeat;
+    background: center/cover no-repeat;
     position: relative;
     overflow: hidden;
     border-radius: 18px;
