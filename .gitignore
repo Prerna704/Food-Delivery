@@ -19,3 +19,9 @@ yarn-error.log*
 
 # system files
 .DS_Store
+
+.env
+.env.*
+!.env.example
+*-Prerna.*
+backend/-Prerna.env
