@@ -123,12 +123,13 @@ const PlaceOrder = () => {
   const buildOrderItems = () => {
     const orderItems = [];
     food_list.forEach((item) => {
-      if (cartItems[item._id] > 0) {
+      const quantity = cartItems?.[item._id] || 0;
+      if (quantity > 0) {
         orderItems.push({
           id: item._id,
           name: item.name,
           price: item.price,
-          quantity: cartItems[item._id],
+          quantity,
         });
       }
     });

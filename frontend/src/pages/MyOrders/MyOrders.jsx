@@ -15,13 +15,17 @@ const MyOrders = () => {
   const navigate = useNavigate();
 
   const fetchOrders = async () => {
-    const response = await axios.post(
-      url + "/api/order/userorders",
-      {},
-      { headers: { token } }
-    );
-    if (response.data.success) {
-      setData(response.data.data);
+    try {
+      const response = await axios.post(
+        url + "/api/order/userorders",
+        {},
+        { headers: { token } }
+      );
+      if (response.data?.success) {
+        setData(Array.isArray(response.data.data) ? response.data.data : []);
+      }
+    } catch (error) {
+      console.error("Failed to fetch orders:", error);
     }
   };
 

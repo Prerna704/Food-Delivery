@@ -68,45 +68,63 @@ const StoreContextProvider = (props) => {
       return;
     }
 
-    if (!cartItems[itemId]) {
-      setCartItems((prev) => ({ ...prev, [itemId]: 1 }));
-    } else {
-      setCartItems((prev) => ({ ...prev, [itemId]: prev[itemId] + 1 }));
-    }
-    const response=await axios.post(
-      url + "/api/cart/add",
-      { itemId },
-      { headers: { token } }
-    );
-    if(response.data.success){
-      toast.success("item Added to Cart")
-    }else{
-      toast.error("Something went wrong")
+    setCartItems((prev) => {
+      const safePrev = prev && typeof prev === "object" ? prev : {};
+      return { ...safePrev, [itemId]: (safePrev[itemId] || 0) + 1 };
+    });
+    try {
+      const response = await axios.post(
+        url + "/api/cart/add",
+        { itemId },
+        { headers: { token } }
+      );
+      if (response.data?.success) {
+        toast.success("item Added to Cart");
+      } else {
+        toast.error(response.data?.message || "Something went wrong");
+      }
+    } catch (error) {
+      toast.error("Something went wrong");
     }
   };
 
   const removeFromCart = async (itemId) => {
-    setCartItems((prev) => ({ ...prev, [itemId]: prev[itemId] - 1 }));
+    setCartItems((prev) => {
+      const safePrev = prev && typeof prev === "object" ? prev : {};
+      const nextQty = (safePrev[itemId] || 0) - 1;
+      if (nextQty <= 0) {
+        const { [itemId]: _, ...rest } = safePrev;
+        return rest;
+      }
+      return { ...safePrev, [itemId]: nextQty };
+    });
     if (token) {
-      const response= await axios.post(
-        url + "/api/cart/remove",
-        { itemId },
-        { headers: { token } }
-      );
-      if(response.data.success){
-        toast.success("item Removed from Cart")
-      }else{
-        toast.error("Something went wrong")
+      try {
+        const response = await axios.post(
+          url + "/api/cart/remove",
+          { itemId },
+          { headers: { token } }
+        );
+        if (response.data?.success) {
+          toast.success("item Removed from Cart");
+        } else {
+          toast.error(response.data?.message || "Something went wrong");
+        }
+      } catch (error) {
+        toast.error("Something went wrong");
       }
     }
   };
 
   const getTotalCartAmount = () => {
     let totalAmount = 0;
-    for (const item in cartItems) {
-      if (cartItems[item] > 0) {
-        let itemInfo = food_list.find((product) => product._id === item);
-        totalAmount += itemInfo.price * cartItems[item];
+    const safeCart = cartItems && typeof cartItems === "object" ? cartItems : {};
+    for (const item in safeCart) {
+      if (safeCart[item] > 0) {
+        const itemInfo = food_list.find((product) => product._id === item);
+        if (itemInfo) {
+          totalAmount += itemInfo.price * safeCart[item];
+        }
       }
     }
     return totalAmount;
@@ -116,20 +134,45 @@ const StoreContextProvider = (props) => {
     setFoodList(completeCatalog);
   };
 
-  const loadCardData = async (token) => {
-    const response = await axios.post(
-      url + "/api/cart/get",
-      {},
-      { headers: { token } }
-    );
-    setCartItems(response.data.cartData);
+  const loadCardData = async (authToken) => {
+    try {
+      const response = await axios.post(
+        url + "/api/cart/get",
+        {},
+        { headers: { token: authToken } }
+      );
+      if (
+        response.data?.success &&
+        response.data.cartData &&
+        typeof response.data.cartData === "object"
+      ) {
+        setCartItems(response.data.cartData);
+      } else {
+        setCartItems({});
+        if (
+          response.data?.message === "User not found" ||
+          response.data?.message === "Not Authorized Login Again" ||
+          response.data?.message === "Error"
+        ) {
+          localStorage.removeItem("token");
+          setToken("");
+        }
+      }
+    } catch (error) {
+      console.error("Failed to load cart data:", error);
+      setCartItems({});
+    }
   };
 
   const clearCart = async () => {
     setCartItems({});
     setAppliedCoupon(null);
     if (!token) return;
-    await axios.post(url + "/api/cart/clear", {}, { headers: { token } });
+    try {
+      await axios.post(url + "/api/cart/clear", {}, { headers: { token } });
+    } catch (error) {
+      console.error("Failed to clear cart:", error);
+    }
   };
 
   const getAvailableCoupons = () => {
@@ -163,6 +206,8 @@ const StoreContextProvider = (props) => {
       fetchFoodList();
       if (token) {
         loadCardData(token);
+      } else {
+        setCartItems({});
       }
     }
     loadData();

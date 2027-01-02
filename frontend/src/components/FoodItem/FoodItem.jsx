@@ -9,6 +9,8 @@ const FoodItem = ({ id, name, price, description, image, onSelect, isSelected, r
   const isLocalImage = typeof image === "string" && image.startsWith("/");
   const imageUrl = fallbackImage || (isLocalImage ? image : typeof image === "string" ? `${url}/images/${image}` : image);
 
+  const itemCount = cartItems?.[id] || 0;
+
   return (
     <div className={isSelected ? "food-item selected" : "food-item"} onClick={() => onSelect?.({ id, name, price, description, image: imageUrl })} role={onSelect ? "button" : undefined} tabIndex={onSelect ? 0 : undefined} onKeyDown={(event) => event.key === "Enter" && onSelect?.({ id, name, price, description, image: imageUrl })}>
       <div className="food-item-img-container">
@@ -25,7 +27,7 @@ const FoodItem = ({ id, name, price, description, image, onSelect, isSelected, r
             }
           }}
         />
-        {!cartItems[id] ? (
+        {!itemCount ? (
           <img
             className="add"
             onClick={(event) => { event.stopPropagation(); addToCart(id); }}
@@ -35,7 +37,7 @@ const FoodItem = ({ id, name, price, description, image, onSelect, isSelected, r
         ) : (
           <div className="food-item-counter">
             <img onClick={(event)=>{ event.stopPropagation(); removeFromCart(id); }} src={assets.remove_icon_red} alt="Remove item" />
-            <p>{cartItems[id]}</p>
+            <p>{itemCount}</p>
             <img onClick={(event)=>{ event.stopPropagation(); addToCart(id); }} src={assets.add_icon_green} alt="Add item" />
           </div>
         )}
