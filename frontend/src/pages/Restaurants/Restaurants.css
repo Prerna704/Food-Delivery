@@ -1,0 +1,56 @@
+.restaurants-page {
+  margin: 28px 0 70px;
+}
+
+.restaurants-page-hero {
+  background: linear-gradient(135deg, #fff5f6 0%, #f8f8fb 100%);
+  border: 1px solid #f2dce0;
+  border-radius: 20px;
+  padding: 28px;
+  margin-bottom: 28px;
+}
+
+.restaurants-page-hero h1 {
+  font-size: clamp(24px, 3vw, 34px);
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+
+.restaurants-page-hero p {
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+
+.restaurants-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.restaurants-filter-bar input {
+  flex: 1;
+  min-width: 220px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid #dcdce4;
+  background: #ffffff;
+  font-size: 14px;
+  outline: none;
+}
+
+.restaurants-filter-bar input:focus {
+  border-color: var(--brand);
+}
+
+.restaurants-filter-bar select {
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid #dcdce4;
+  background: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}

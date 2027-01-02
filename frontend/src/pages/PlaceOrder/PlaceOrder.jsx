@@ -7,7 +7,17 @@ import { useNavigate } from "react-router-dom";
 
 const PlaceOrder = () => {
   const navigate = useNavigate();
-  const { getTotalCartAmount, token, food_list, cartItems, url, clearCart, appliedCoupon, getCouponDiscount } = useContext(StoreContext);
+  const {
+    getTotalCartAmount,
+    token,
+    food_list,
+    cartItems,
+    url,
+    clearCart,
+    appliedCoupon,
+    getCouponDiscount,
+    userProfile,
+  } = useContext(StoreContext);
 
   const [data, setData] = useState({
     firstName: "",
@@ -387,6 +397,36 @@ const PlaceOrder = () => {
               </p>
             )}
             <p className="title">Delivery Information</p>
+            {Array.isArray(userProfile?.savedAddresses) && userProfile.savedAddresses.length > 0 && (
+              <div className="saved-addr-picker">
+                <p className="saved-addr-title">Saved Addresses:</p>
+                <div className="saved-addr-chips">
+                  {userProfile.savedAddresses.map((addr, idx) => (
+                    <button
+                      type="button"
+                      key={addr._id || idx}
+                      className="saved-addr-chip"
+                      onClick={() => {
+                        setData({
+                          firstName: addr.firstName || data.firstName,
+                          lastName: addr.lastName || data.lastName,
+                          email: addr.email || userProfile.email || data.email,
+                          street: addr.street || "",
+                          city: addr.city || "",
+                          state: addr.state || "",
+                          zipcode: addr.zipcode || "",
+                          country: addr.country || "India",
+                          phone: addr.phone || "",
+                        });
+                        toast.success(`Selected "${addr.label || "Saved"}" address`);
+                      }}
+                    >
+                      📍 {addr.label || "Address"} · {addr.city}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             <div className="location-options">
               <button type="button" className="location-btn" onClick={useCurrentLocation} disabled={isLocating}>
                 <span aria-hidden="true">⌖</span> {isLocating ? "Detecting location..." : "Use current location"}
@@ -417,10 +457,7 @@ const PlaceOrder = () => {
                   type="button"
                   className={paymentMethod === "online" ? "pm-btn active" : "pm-btn"}
                   aria-pressed={paymentMethod === "online"}
-                  onClick={() => {
-                    setPaymentMethod("online");
-                    initiatePayment();
-                  }}
+                  onClick={() => setPaymentMethod("online")}
                 >
                   Pay Online
                 </button>

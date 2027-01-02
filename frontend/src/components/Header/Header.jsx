@@ -1,22 +1,78 @@
-import React from "react";
+import React, { useContext } from "react";
 import "./Header.css";
+import { useNavigate } from "react-router-dom";
 import heroFoodImage from "../../assets/frontend_assets/food_25.png";
+import { StoreContext } from "../../context/StoreContext";
+
+const QUICK_CRAVINGS = ["Biryani", "Pizza", "Momos", "Salad", "Burger", "Cake"];
 
 const Header = () => {
+  const { searchQuery, setSearchQuery } = useContext(StoreContext);
+  const navigate = useNavigate();
+
+  const onSearchSubmit = (event) => {
+    event.preventDefault();
+    if (searchQuery.trim()) {
+      navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
+    } else {
+      document.getElementById("food-display")?.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
   return (
-    <div className="header" style={{ backgroundImage: `url(${heroFoodImage})` }}>
+    <section className="header" style={{ backgroundImage: `url(${heroFoodImage})` }}>
       <div className="header-contents">
-        <p className="header-eyebrow">FRESH FOOD · FAST DELIVERY</p>
-        <h2>Order your favourite food here</h2>
-        <p>
-          Hungry? Perfect. Our kitchen is armed with bold flavors, fresh ingredients, and zero boring dishes. One visit, and your cravings will start trusting us blindly.Our chefs don’t play safe — they play tasty. Expect big flavors, fresh ingredients, and the kind of meals that make you forget you ever said “I’ll eat light today.”
+        <div className="header-badge-row">
+          <span className="header-eyebrow">LAZEEZ EXPRESS · 25 MIN DELIVERY</span>
+          <span className="header-location-pill">📍 New Delhi & NCR</span>
+        </div>
+
+        <h1>Craving bold flavours? Order fresh food in minutes.</h1>
+        <p className="header-subcopy">
+          Explore top-rated restaurants, chef specials, and hot meals delivered straight to your doorstep.
         </p>
+
+        <form className="hero-search-bar" onSubmit={onSearchSubmit}>
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search for Biryani, Pizza, Spice Route..."
+            aria-label="Hero search"
+          />
+          <button type="submit">Search</button>
+        </form>
+
+        <div className="hero-quick-tags">
+          <span>Trending:</span>
+          {QUICK_CRAVINGS.map((term) => (
+            <button
+              type="button"
+              key={term}
+              onClick={() => {
+                setSearchQuery(term);
+                navigate(`/search?q=${encodeURIComponent(term)}`);
+              }}
+            >
+              {term}
+            </button>
+          ))}
+        </div>
+
         <div className="header-actions">
-          <a href="#explore-menu" className="header-menu-button">View menu</a>
-          <span className="header-location">Delivering near you</span>
+          <a href="#explore-menu" className="header-menu-button">
+            Explore Menu
+          </a>
+          <button
+            type="button"
+            className="header-secondary-button"
+            onClick={() => navigate("/restaurants")}
+          >
+            Browse Restaurants →
+          </button>
         </div>
       </div>
-    </div>
+    </section>
   );
 };
 

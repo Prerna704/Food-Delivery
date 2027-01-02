@@ -1,29 +1,126 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
 
-*{
+:root {
+  --brand: #e23744;
+  --brand-dark: #c92836;
+  --brand-soft: #fff1f2;
+  --brand-warm: #ff6347;
+  --ink: #1c1c1c;
+  --ink-muted: #696969;
+  --ink-light: #9a9a9a;
+  --surface: #ffffff;
+  --surface-alt: #f8f8fb;
+  --border: #eaeaea;
+  --rating: #24963f;
+  --shadow-sm: 0 4px 14px rgba(28, 28, 28, 0.06);
+  --shadow-md: 0 12px 30px rgba(28, 28, 28, 0.09);
+  --radius-md: 14px;
+  --radius-lg: 20px;
+}
+
+* {
   padding: 0;
   margin: 0;
   box-sizing: border-box;
-  font-family: Outfit;
+  font-family: 'Outfit', sans-serif;
   scroll-behavior: smooth;
 }
-body{
+
+body {
   min-height: 100vh;
+  background-color: #ffffff;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
 }
-a{
+
+a {
   text-decoration: none;
   color: inherit;
 }
-.app{
-  width: 80%;
-  margin: auto;
+
+button {
+  font-family: inherit;
 }
 
-@keyframes fadeIn{
-  0%{
+.app {
+  width: min(92%, 1240px);
+  margin: 0 auto;
+}
+
+.section-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.section-kicker {
+  color: var(--brand);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.section-title {
+  font-size: clamp(22px, 2.3vw, 30px);
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.15;
+}
+
+.section-subtitle {
+  color: var(--ink-muted);
+  font-size: 14px;
+  margin-top: 6px;
+}
+
+.veg-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 1.8px solid #16824b;
+  flex-shrink: 0;
+}
+
+.veg-badge::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #16824b;
+}
+
+.veg-badge.non-veg {
+  border-color: #d93838;
+}
+
+.veg-badge.non-veg::after {
+  background: #d93838;
+}
+
+@keyframes fadeIn {
+  0% {
     opacity: 0;
+    transform: translateY(6px);
   }
-  100%{
+  100% {
     opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 750px) {
+  .app {
+    width: 94%;
+  }
+  .section-header {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }

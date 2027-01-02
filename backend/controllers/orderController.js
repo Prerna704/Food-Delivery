@@ -98,7 +98,7 @@ export const verifyPaymentAndPlaceOrder = async (req, res) => {
     }
 
     // Create order in database
-    const { address, items, amount, subtotal, deliveryFee } = orderData;
+    const { address, items, amount, subtotal, deliveryFee, coupon, discount } = orderData;
 
     const existingOrder = await orderModel.findOne({
       "paymentInfo.razorpayPaymentId": razorpay_payment_id
@@ -122,6 +122,9 @@ export const verifyPaymentAndPlaceOrder = async (req, res) => {
       amount: amount,
       subtotal: subtotal,
       deliveryFee: deliveryFee,
+      coupon: coupon || "",
+      discount: Number(discount || 0),
+      paymentMethod: "online",
       address: {
         firstName: address.firstName,
         lastName: address.lastName,
@@ -139,7 +142,7 @@ export const verifyPaymentAndPlaceOrder = async (req, res) => {
         razorpaySignature: razorpay_signature,
         status: "Completed"
       },
-      status: "Food Processing",
+      status: "Placed",
       courier: {
         name: "Rahul Kumar",
         phone: "9876543210",
@@ -156,11 +159,8 @@ export const verifyPaymentAndPlaceOrder = async (req, res) => {
 
     await newOrder.save();
 
-    // Clear user's cart (implement based on your cart structure)
-    // Option 1: If using cart model
-    // await cartModel.findOneAndDelete({ userId });
-    
-    // Option 2: If using localStorage (frontend will handle clearing)
+    // Clear user's cart
+    await userModel.findByIdAndUpdate(userId, { cartData: {} });
     
     res.status(200).json({
       success: true,
@@ -181,15 +181,20 @@ export const verifyPaymentAndPlaceOrder = async (req, res) => {
 // Existing placeOrder (for COD or other methods)
 export const placeOrder = async (req, res) => {
   try {
-    const { address, items, amount } = req.body;
+    const { address, items, amount, coupon = "", discount = 0, subtotal = 0, deliveryFee = 2 } = req.body;
     const userId = req.user.id;
 
     const newOrder = new orderModel({
       userId,
       items,
       amount,
+      subtotal,
+      deliveryFee,
+      coupon,
+      discount: Number(discount || 0),
+      paymentMethod: "cod",
       address,
-      status: "Food Processing",
+      status: "Placed",
       courier: {
         name: "Rahul Kumar",
         phone: "9876543210",
@@ -205,9 +210,9 @@ export const placeOrder = async (req, res) => {
     });
 
     await newOrder.save();
-    
+
     // Clear cart
-    // await cartModel.findOneAndDelete({ userId });
+    await userModel.findByIdAndUpdate(userId, { cartData: {} });
 
     res.status(200).json({
       success: true,

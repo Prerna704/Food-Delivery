@@ -1,0 +1,110 @@
+.offers-section {
+  margin: 14px 0 42px;
+}
+
+.offers-cart-link {
+  border: 1px solid #f0c2c6;
+  background: var(--brand-soft);
+  color: var(--brand);
+  padding: 9px 16px;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.offers-cart-link:hover {
+  background: #ffe3e6;
+}
+
+.offers-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 16px;
+}
+
+.offer-banner-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #fff5f6 0%, #ffffff 65%);
+  border: 1px solid #f5d2d6;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.offer-banner-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+
+.offer-banner-card.applied {
+  border-color: #1c9c56;
+  background: linear-gradient(135deg, #f0fdf5 0%, #ffffff 70%);
+}
+
+.offer-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.offer-tag {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+  color: var(--brand);
+  background: #ffe5e8;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+.offer-code-pill {
+  font-size: 11px;
+  font-weight: 700;
+  color: #363636;
+  border: 1px dashed #cfcfd8;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.offer-banner-card h3 {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-top: 4px;
+}
+
+.offer-banner-card p {
+  font-size: 13px;
+  color: var(--ink-muted);
+  flex: 1;
+}
+
+.offer-apply-btn {
+  margin-top: 6px;
+  align-self: flex-start;
+  border: none;
+  background: var(--brand);
+  color: #fff;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.offer-banner-card.applied .offer-apply-btn {
+  background: #1c9c56;
+}
+
+.offer-apply-btn:hover {
+  background: var(--brand-dark);
+}

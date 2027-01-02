@@ -6,7 +6,7 @@ import axios from "axios";
 import { toast } from "react-toastify";
 
 const LoginPopup = ({ setShowLogin }) => {
-  const {url, setToken } = useContext(StoreContext);
+  const { url, setToken, setUserProfile } = useContext(StoreContext);
   const [currentState, setCurrentState] = useState("Login");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [data, setData] = useState({
@@ -36,6 +36,15 @@ const LoginPopup = ({ setShowLogin }) => {
       if (response.data.success) {
         setToken(response.data.token);
         localStorage.setItem("token", response.data.token);
+        const profilePayload = response.data.user || {
+          name: data.name || data.email.split("@")[0],
+          email: data.email,
+        };
+        setUserProfile((prev) => {
+          const next = { ...prev, ...profilePayload };
+          localStorage.setItem("lazeez_user_profile", JSON.stringify(next));
+          return next;
+        });
         toast.success("Login Successfully");
         setShowLogin(false);
       } else {

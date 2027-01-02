@@ -19,11 +19,22 @@
 }
 .add-category-price{
     display: flex;
-    gap: 30px;
+    flex-wrap: wrap;
+    gap: 20px;
 }
 .add-category-price select, .add-category-price input{
-    max-width: 120px;
+    min-width: 150px;
     padding: 10px;
+}
+.add-flags-row{
+    display: flex;
+    gap: 20px;
+    font-size: 14px;
+}
+.add-flags-row label{
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 .add-btn{
     max-width: 120px;

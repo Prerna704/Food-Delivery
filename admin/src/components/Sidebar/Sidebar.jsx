@@ -11,6 +11,10 @@ const Sidebar = () => {
           <span className="sidebar-symbol">▦</span>
           <p>Dashboard</p>
         </NavLink>
+        <NavLink to='restaurants' className="sidebar-option">
+          <span className="sidebar-symbol">🏪</span>
+          <p>Restaurants</p>
+        </NavLink>
         <NavLink to='add' className="sidebar-option">
           <img src={assets.add_icon} alt="" />
           <p>Add Items</p>

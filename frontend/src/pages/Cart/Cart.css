@@ -1,94 +1,375 @@
-.cart{
-    margin-top: 100px;
+.cart {
+  margin: 34px 0 80px;
 }
-.cart-items-title{
-    display: grid;
-    grid-template-columns: 1fr 1.5fr 1fr 1fr 1fr 0.5fr;
-    align-items: center;
-    color: gray;
-    font-size: max(1vw,12px);
+
+.cart-page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
 }
-.cart-items-item{
-    margin: 10px 0px;
-    color: black;
+
+.cart-page-header h1 {
+  font-size: clamp(24px, 2.6vw, 32px);
 }
-.cart-items-item img{
-    width: 50px;
+
+.clear-cart-btn {
+  border: 1px solid #f0c2c6;
+  background: var(--brand-soft);
+  color: var(--brand);
+  padding: 8px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
 }
-.cart hr{
-    height: 1px;
-    background-color: #e2e2e2;
-    border: none;
+
+.cart-empty-page {
+  margin: 60px auto 90px;
+  max-width: 520px;
+  padding: 46px 28px;
+  border-radius: 20px;
+  background: #fff9fa;
+  border: 1px dashed #e6bfc3;
+  text-align: center;
 }
-.cart-items-item .cross{
-    cursor: pointer;
+
+.cart-empty-icon {
+  font-size: 44px;
+  margin-bottom: 12px;
 }
-.cart-bottom{
-    margin-top: 80px;
-    display: flex;
-    justify-content: space-between;
-    gap: max(12vw,20px);
+
+.cart-empty-page h2 {
+  font-size: 24px;
+  margin-bottom: 8px;
 }
-.cart-total{
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
+
+.cart-empty-page p {
+  color: var(--ink-muted);
+  font-size: 14px;
 }
-.cart-total-details{
-    display: flex;
-    justify-content: space-between;
-    color: #555;
+
+.cart-empty-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
 }
-.cart-total hr{
-    margin: 10px 0px;
+
+.btn-primary-brand {
+  border: none;
+  background: var(--brand);
+  color: #fff;
+  padding: 11px 22px;
+  border-radius: 99px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
 }
-.cart-total button{
-    border: none;
-    color: white;
-    background-color: tomato;
-    width: max(15vw,200px);
-    padding: 12px 0px;
-    border-radius: 4px;
-    cursor: pointer;
+
+.btn-outline-brand {
+  border: 1px solid #dcdce5;
+  background: #fff;
+  color: var(--ink);
+  padding: 11px 22px;
+  border-radius: 99px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
 }
-.cart-promocode{
-    flex: 1;
+
+.cart-items {
+  background: #ffffff;
+  border: 1px solid #ececf2;
+  border-radius: 18px;
+  padding: 18px 22px;
+  box-shadow: var(--shadow-sm);
 }
-.cart-promocode p{
-    color: #555;
+
+.cart-items-title {
+  display: grid;
+  grid-template-columns: 72px 1.8fr 0.8fr 1fr 0.8fr 0.5fr;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink-muted);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 0;
 }
-.cart-promocode-input{
-    margin-top: 10px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background-color: #eaeaea;
-    border-radius: 4px;
+
+.cart-items-item {
+  margin: 8px 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
 }
-.cart-promocode-input input{
-    background: transparent;
-    border: none;
-    outline: none;
-    padding-left: 10px;
+
+.cart-items-item img {
+  width: 58px;
+  height: 58px;
+  object-fit: cover;
+  border-radius: 10px;
 }
-.cart-promocode-input button{
-    width: max(10vw,150px);
-    padding: 12px 5px;
-    background-color: black;
-    border: none;
-    color: white;
-    border-radius: 4px;
+
+.cart-dish-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
-.coupon-heading{ margin-bottom:4px; font-size:19px; font-weight:600; color:#242424 !important; }.coupon-subheading{ font-size:13px; color:#777 !important; }.coupon-list{ display:flex; flex-direction:column; gap:10px; margin-top:14px; }.coupon-card{ display:flex; align-items:center; gap:10px; width:100%; padding:12px; border:1px dashed #e4b8ae; border-radius:8px; background:#fffaf8; text-align:left; cursor:pointer; }.coupon-card:hover,.coupon-card.applied{ border-color:tomato; background:#fff1ed; }.coupon-mark{ display:grid; place-items:center; width:34px; height:34px; border-radius:50%; background:#ef7657; color:#fff; font-weight:700; }.coupon-card span:nth-child(2){ display:flex; flex:1; flex-direction:column; gap:2px; }.coupon-card strong{ color:#282828; font-size:14px; }.coupon-card small,.coupon-card em{ color:#777; font-size:10px; font-style:normal; }.coupon-card b{ color:#e45e42; font-size:12px; }.coupon-locked{ padding:15px; border-radius:8px; background:#f7f7f7; color:#888; font-size:13px; }.coupon-discount p{ color:#16824b; }
-@media (max-width:750px) {
-    .cart-bottom{
-        flex-direction: column-reverse;
-    }
-    .cart-promocode{
-        justify-content: start;
-    }
-    .cart-items-item p{
-        padding-left: 10px;
-    }
+
+.cart-rest-link {
+  border: none;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.cart-qty-stepper {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 10px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  border: 1px solid #f0c2c6;
+  background: var(--brand-soft);
+}
+
+.cart-qty-stepper button {
+  border: none;
+  background: transparent;
+  color: var(--brand);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cart-qty-stepper span {
+  font-weight: 700;
+  min-width: 16px;
+  text-align: center;
+}
+
+.cart-line-total {
+  font-weight: 700;
+}
+
+.cart-remove-btn {
+  border: none;
+  background: #f5f5f8;
+  color: #555;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.cart-remove-btn:hover {
+  background: #ffe4e6;
+  color: var(--brand);
+}
+
+.cart hr {
+  height: 1px;
+  background-color: #efeff4;
+  border: none;
+}
+
+.cart-bottom {
+  margin-top: 34px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  align-items: start;
+}
+
+.cart-total,
+.cart-promocode {
+  background: #ffffff;
+  border: 1px solid #ececf2;
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.cart-total {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cart-total-details {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #555;
+  font-size: 14px;
+  padding: 8px 0;
+}
+
+.grand-total-row {
+  font-size: 17px;
+  color: var(--ink);
+}
+
+.remove-coupon-inline {
+  margin-left: 8px;
+  border: none;
+  background: transparent;
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.checkout-cta-btn {
+  border: none;
+  color: white;
+  background-color: var(--brand);
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.checkout-cta-btn:hover {
+  background-color: var(--brand-dark);
+}
+
+.coupon-heading {
+  margin-bottom: 4px;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.coupon-subheading {
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.cart-promocode-input {
+  margin-top: 14px;
+  display: flex;
+  gap: 8px;
+}
+
+.cart-promocode-input input {
+  flex: 1;
+  border: 1px solid #dcdce5;
+  border-radius: 10px;
+  outline: none;
+  padding: 11px 14px;
+  font-size: 14px;
+  text-transform: uppercase;
+}
+
+.cart-promocode-input input:focus {
+  border-color: var(--brand);
+}
+
+.cart-promocode-input button {
+  padding: 11px 20px;
+  background-color: var(--ink);
+  border: none;
+  color: white;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.coupon-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.coupon-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px;
+  border: 1px dashed #e6b8bd;
+  border-radius: 12px;
+  background: #fff9fa;
+  text-align: left;
+  cursor: pointer;
+}
+
+.coupon-card:hover,
+.coupon-card.applied {
+  border-color: var(--brand);
+  background: #fff0f2;
+}
+
+.coupon-card.locked {
+  opacity: 0.72;
+  background: #f9f9fb;
+  border-color: #dcdce4;
+}
+
+.coupon-mark {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--brand);
+  color: #fff;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.coupon-card span:nth-child(2) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.coupon-card strong {
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.coupon-card small,
+.coupon-card em {
+  color: var(--ink-muted);
+  font-size: 11px;
+  font-style: normal;
+}
+
+.coupon-card b {
+  color: var(--brand);
+  font-size: 12px;
+}
+
+.coupon-discount p {
+  color: #16824b;
+  font-weight: 600;
+}
+
+@media (max-width: 820px) {
+  .cart-bottom {
+    grid-template-columns: 1fr;
+  }
+  .cart-items-title {
+    grid-template-columns: 56px 1.4fr 0.9fr 0.7fr 34px;
+  }
+  .cart-items-title p:nth-child(3),
+  .cart-items-item > p:nth-child(3) {
+    display: none;
+  }
 }

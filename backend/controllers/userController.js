@@ -21,7 +21,7 @@ const loginUser = async (req, res) => {
 
     const user = await userModel
       .findOne({ email: normalizedEmail })
-      .select("_id password role");
+      .select("_id name phone password role");
     if (!user) {
       return res.json({ success: false, message: "User Doesn't exist" });
     }
@@ -29,9 +29,14 @@ const loginUser = async (req, res) => {
     if (!isMatch) {
       return res.json({ success: false, message: "Invalid Credentials" });
     }
-    const role=user.role;
+    const role = user.role;
     const token = createToken(user._id);
-    res.json({ success: true, token,role });
+    res.json({
+      success: true,
+      token,
+      role,
+      user: { name: user.name, email: normalizedEmail, phone: user.phone || "" },
+    });
   } catch (error) {
     console.log(error);
     res.json({ success: false, message: "Error" });
@@ -79,13 +84,72 @@ const registerUser = async (req, res) => {
     });
 
     const user = await newUser.save();
-    const role=user.role;
+    const role = user.role;
     const token = createToken(user._id);
-    res.json({ success: true, token, role});
+    res.json({
+      success: true,
+      token,
+      role,
+      user: { name: user.name, email: user.email, phone: user.phone || "" },
+    });
   } catch (error) {
     console.log(error);
     res.json({ success: false, message: "Error" });
   }
 };
 
-export { loginUser, registerUser };
+const getUserProfile = async (req, res) => {
+  try {
+    const userId = req.user?.id || req.body.userId;
+    if (userId === "admin-env") {
+      return res.json({
+        success: true,
+        data: {
+          name: "Lazeez Admin",
+          email: process.env.ADMIN_EMAIL || "",
+          phone: "",
+          role: "admin",
+          savedAddresses: [],
+        },
+      });
+    }
+    const user = await userModel
+      .findById(userId)
+      .select("name email phone role savedAddresses");
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found" });
+    }
+    res.json({ success: true, data: user });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ success: false, message: "Error loading profile" });
+  }
+};
+
+const updateUserProfile = async (req, res) => {
+  try {
+    const userId = req.user?.id || req.body.userId;
+    if (userId === "admin-env") {
+      return res.json({ success: false, message: "Admin profile cannot be edited here" });
+    }
+    const { name, phone, savedAddresses } = req.body;
+    const updates = {};
+    if (name !== undefined && name.trim()) updates.name = name.trim();
+    if (phone !== undefined) updates.phone = String(phone).trim();
+    if (Array.isArray(savedAddresses)) updates.savedAddresses = savedAddresses;
+
+    const user = await userModel
+      .findByIdAndUpdate(userId, updates, { new: true })
+      .select("name email phone role savedAddresses");
+
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found" });
+    }
+    res.json({ success: true, message: "Profile updated", data: user });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ success: false, message: "Error updating profile" });
+  }
+};
+
+export { loginUser, registerUser, getUserProfile, updateUserProfile };

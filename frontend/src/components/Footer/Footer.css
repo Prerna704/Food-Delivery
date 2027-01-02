@@ -59,6 +59,18 @@
   }
 }
 .footer-content-left img {
-  width: 150px;   /* size control */
-  height: auto;  /* aspect ratio safe */
+  width: 150px;
+  height: auto;
+}
+.footer-support-btn {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  padding: 0;
+}
+.footer-support-btn:hover {
+  color: #ffffff;
+  text-decoration: underline;
 }

@@ -15,6 +15,9 @@ const orderSchema = new mongoose.Schema(
     amount: { type: Number, required: true, min: 0 },
     subtotal: { type: Number, default: 0 },
     deliveryFee: { type: Number, default: 0 },
+    discount: { type: Number, default: 0 },
+    coupon: { type: String, default: "" },
+    paymentMethod: { type: String, default: "online" },
     address: {
       firstName: { type: String, required: true },
       lastName: { type: String, required: true },

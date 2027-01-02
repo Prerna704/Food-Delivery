@@ -6,6 +6,7 @@ import userRouter from "./routes/userRoute.js";
 import "dotenv/config";
 import cartRouter from "./routes/cartRoute.js";
 import orderRouter from "./routes/orderRoute.js";
+import restaurantRouter from "./routes/restaurantRoute.js";
 import { razorpayWebhook } from "./controllers/orderController.js";
 import Razorpay from "razorpay";
 import crypto from "crypto";
@@ -22,11 +23,16 @@ app.use(express.json());
 // DB connection
 connectDB();
 
-// Razorpay instance
-const razorpay = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID,
-  key_secret: process.env.RAZORPAY_KEY_SECRET,
-});
+// Razorpay instance (initialized lazily when keys are configured)
+const getRazorpayClient = () => {
+  if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
+    return null;
+  }
+  return new Razorpay({
+    key_id: process.env.RAZORPAY_KEY_ID,
+    key_secret: process.env.RAZORPAY_KEY_SECRET,
+  });
+};
 
 // api endpoints
 app.use("/api/food", foodRouter);
@@ -34,10 +40,15 @@ app.use("/images", express.static("uploads"));
 app.use("/api/user", userRouter);
 app.use("/api/cart", cartRouter);
 app.use("/api/order", orderRouter);
+app.use("/api/restaurant", restaurantRouter);
 
 // Create Razorpay order
 app.post("/api/payment/orders", async (req, res) => {
   try {
+    const razorpay = getRazorpayClient();
+    if (!razorpay) {
+      return res.status(500).json({ error: "Razorpay keys are not configured on server" });
+    }
     const { amount, currency } = req.body;
     const options = {
       amount: amount * 100, // Convert to smallest currency unit

@@ -1,0 +1,169 @@
+.admin-restaurants {
+  width: 100%;
+  padding: 28px 32px;
+  color: #2f2f2f;
+}
+
+.admin-rest-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 20px;
+}
+
+.admin-rest-header h1 {
+  font-size: 26px;
+}
+
+.admin-rest-form {
+  background: #ffffff;
+  border: 1px solid #e7e7ee;
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-rest-form h2 {
+  font-size: 18px;
+}
+
+.admin-rest-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.admin-rest-form input,
+.admin-rest-form textarea {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #d5d5de;
+  font: inherit;
+  font-size: 13px;
+}
+
+.admin-rest-checks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+}
+
+.admin-rest-checks label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+}
+
+.admin-btn-primary {
+  margin-left: auto;
+  border: none;
+  background: #e23744;
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-btn-secondary {
+  border: 1px solid #d5d5de;
+  background: #fff;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.admin-rest-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-rest-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid #e7e7ee;
+}
+
+.admin-rest-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.pill-open {
+  background: #e6f7ed;
+  color: #16824b;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+
+.pill-closed {
+  background: #ffe8ea;
+  color: #c92836;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+
+.pill-rating {
+  background: #24963f;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
+.admin-rest-meta {
+  font-size: 13px;
+  color: #666;
+}
+
+.admin-rest-offer {
+  font-size: 12px;
+  color: #256fef;
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+.admin-rest-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.admin-rest-actions button {
+  border: 1px solid #d5d5de;
+  background: #fff;
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-rest-actions button.danger {
+  color: #c92836;
+  border-color: #f0c2c6;
+}
+
+@media (max-width: 720px) {
+  .admin-rest-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
